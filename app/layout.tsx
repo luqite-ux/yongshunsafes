@@ -9,8 +9,7 @@ import {StructuredData} from '@/components/site/structured-data'
 import {getSiteView,siteModule} from '@/lib/site-content/view'
 import {contentRows} from '@/lib/site-content/values'
 import {navItems} from '@/lib/site'
-import {cookies} from 'next/headers'
-import {PREVIEW_COOKIE} from '@/lib/site-content/site-content'
+import { PREVIEW_COOKIE, isSitePreviewEnabled } from '@/lib/site-content/site-content'
 import {getRequestLocale,localePath} from '@/lib/route-locale'
 import {LocaleProvider} from '@/components/site/locale-provider'
 import {notFound} from 'next/navigation'
@@ -59,7 +58,7 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const locale=await getRequestLocale(),settings=await getSiteSettings(locale),origin=siteOrigin()
   if(!settings.languages.includes(locale))notFound()
-  const preview=(await cookies()).has(PREVIEW_COOKIE)
+  const preview=await isSitePreviewEnabled()
   let snapshot
   try{snapshot=await getSiteView(locale)}catch{return <html lang={locale}><body><main className="mx-auto max-w-xl px-6 py-20"><h1 className="text-3xl font-semibold">Preview unavailable</h1><p className="mt-4">This preview has expired. Return to the admin to prepare a new preview.</p><form action="/api/site-content/exit-preview" method="post"><button className="mt-6 rounded-full border px-6 py-3">Exit preview</button></form></main></body></html>}
   const navigation=contentRows(siteModule(snapshot,'/','navigation'))?.map(row=>({href:String(row.href),label:String(row.label)}))||navItems
